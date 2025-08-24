@@ -1,0 +1,32 @@
+
+
+<ul class="list bg-base-100 rounded-box shadow-md border-1 border-gray-100">
+  <div class="flex justify-between items-center">
+    <li class="p-4 pb-2 text-xs opacity-60 tracking-wide">Contact #{{contact.id}}</li>
+    <button (click)="onDelete()" class="btn bg-white border-none shadow-none">
+      <i class="fa-solid fa-xmark" style="color: #ff0000;"></i>
+    </button>
+  </div>
+  
+  <li class="list-row">
+    <div class="flex items-center justify-center">
+      <img class="size-15 rounded-box" src="images/no-profile.png"/>
+    </div>
+    <div>
+      <div class="font-bold text-lg">{{contact.name}}</div>
+      <div class="font-bold">{{contact.phonenumber}}</div>
+      <div class="text-xs uppercase font-semibold opacity-60">{{contact.email}}</div>
+    </div>
+
+    <button class="btn btn-square" (click)="onFavourite()">
+
+      <i class="{{contact.favourite ? 'fa-solid fa-heart text-red' : 'fa-regular fa-heart '}}"></i>
+    </button>
+   
+    <button (click)="onEdit()" class="btn btn-primary  btn-square ">
+      <i class="fa-regular fa-pen-to-square"></i>
+    </button>
+   
+  
+  </li>
+    

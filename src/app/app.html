@@ -1,0 +1,220 @@
+<!-- BASIC TO DO APP -->
+ <!-- CRUD, PERSISTENT -->
+
+ <app-navbar></app-navbar>
+
+<div class="min-w-full min-h-screen h-auto w-auto z-0 flex flex-col md:flex-col gap-y-4 items-center ">
+  <div class="flex flex-row gap-x-4 justify-center p-6 container">
+    <button class="btn" onclick="new_contact_modal.showModal()">
+      <i class="fa-solid fa-plus mr-2"></i>
+      Add New Contact
+    </button>
+  
+  </div>
+
+  <div class="flex w-full">
+    <div class="w-[50%]">
+      <div class="flex flex-col items-center">
+
+        <div class="flex flex-row gap-x-4">
+          <label class="input">
+            <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+              <g
+                stroke-linejoin="round"
+                stroke-linecap="round"
+                stroke-width="2.5"
+                fill="none"
+                stroke="currentColor"
+              >
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </g>
+            </svg>
+            <input type="search" [(ngModel)]="searchTerm" required placeholder="Search Contact" />
+            
+          </label>
+
+          <button class="btn" (click)="sortOrder = sortOrder === 'asc' ? 'desc' : 'asc'">
+            Sort {{ sortOrder === 'asc' ? 'Z → A' : 'A → Z' }}
+          </button>
+
+        </div>
+
+    
+         
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-6 container">
+          @for(contact of contactList | filterContactsPipes:searchTerm | sort:sortOrder; track contact.id){
+
+            @if(!contact.favourite){
+              <app-card [contact]="contact"
+                (delete)="openDeleteModal($event)"
+                (edit)="openEditContact($event)"
+                (favourite)="markAsFavouriteContact($event)"
+                (contactList) = "contactList"
+                ></app-card>
+              }
+          }
+        </div>
+      </div>
+      
+    </div>
+
+    <div class="w-[50%]">
+      <div class="flex flex-col items-center">
+
+
+        <div class="flex flex-row gap-x-4">
+          <label class="input">
+            <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+              <g
+                stroke-linejoin="round"
+                stroke-linecap="round"
+                stroke-width="2.5"
+                fill="none"
+                stroke="currentColor"
+              >
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </g>
+            </svg>
+            <input type="search" [(ngModel)]="searchTermFavourites" required placeholder="Search Favourite Contact" />
+          </label>
+
+        <button class="btn" (click)="favsortOrder = favsortOrder === 'asc' ? 'desc' : 'asc'">
+          Sort {{ favsortOrder === 'asc' ? 'Z → A' : 'A → Z' }}
+        </button>
+
+        </div>
+      
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-6 container">
+          @for(contact of contactList | filterContactsPipes:searchTermFavourites | sort:favsortOrder; track contact.id){
+            @if(contact.favourite){
+              <app-card [contact]="contact"
+                (delete)="openDeleteModal($event)"
+                (edit)="openEditContact($event)"
+                (favourite)="markAsFavouriteContact($event)"></app-card>
+            }
+          }
+        </div>
+      </div>
+    </div>
+    
+  </div>
+
+
+
+
+  
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+
+
+<!-- ADD CONTACT MODAL -->
+<dialog id="new_contact_modal" class="modal">
+  <div class="modal-box">
+    <div class="flex items-center">
+      
+    </div>
+
+      <h1 class="text-3xl font-bold">CONTACT CARD</h1>
+
+     <form (ngSubmit)="addContact()" class="p-y" [formGroup]="contactForm">
+      <fieldset class="fieldset">
+        <legend class="fieldset-legend">Contact Name</legend>
+        <input type="text" formControlName="name" class="input input validator  w-full" placeholder="juan dela cruz" required/>
+        <p class="validator-hint">Please enter your name</p>
+      </fieldset>
+
+      <fieldset class="fieldset">
+        <legend class="fieldset-legend">Contact Number</legend>
+        <input type="tel" formControlName="phonenumber" class="input validator tabular-nums w-full" required placeholder="Phone" 
+          pattern="[0-9]*" minlength="10" maxlength="11" title="Must be 11 digits" />
+        <p class="validator-hint">Must be 11 digits</p>
+      </fieldset>
+
+      <fieldset class="fieldset">
+        <legend class="fieldset-legend">Email Address</legend>
+        <label class="input validator w-full ">
+        <input type="email" formControlName="email" placeholder="mail@site.com" required />
+        </label>
+        <div class="validator-hint hidden">Enter valid email address</div>
+      </fieldset>
+     
+      <div class="flex justify-between items-center mt-6">
+         <form method="dialog">
+          <button class="btn">Close</button>
+        </form>
+        <input type="submit" class="btn btn-primary">
+      </div>
+    </form>
+    
+    <div class="modal-action">
+    </div>
+  </div>
+</dialog>
+
+<!-- EDIT CONTACT MODAL -->
+<dialog id="edit_contact_modal" class="modal">
+  <div class="modal-box">
+    <h3 class="text-lg font-bold mb-6">
+      <i class="fa-solid fa-pen-to-square mr-2"></i>Edit Contact
+    </h3>
+    <form (ngSubmit)="updateContact()" [formGroup]="editContactForm">
+      <fieldset class="fieldset">
+        <legend class="fieldset-legend">Contact Name</legend>
+        <input type="text" formControlName="name" class="input validator w-full" placeholder="Name" required />
+        <p class="validator-hint">Please enter your name</p>
+      </fieldset>
+
+      <fieldset class="fieldset">
+        <legend class="fieldset-legend">Contact Number</legend>
+        <input type="tel" formControlName="phonenumber" class="input validator tabular-nums  validator w-full"
+               placeholder="Phone" pattern="[0-9]*" minlength="10" maxlength="11" required />
+        <p class="validator-hint">Must be 11 digits</p>
+      </fieldset>
+
+      <fieldset class="fieldset">
+        <legend class="fieldset-legend">Email Address</legend>
+        <input type="email" formControlName="email" class="input validator w-full " placeholder="mail@site.com" required />
+        <div class="validator-hint hidden">Enter valid email address</div>
+
+      </fieldset>
+      <div class="flex justify-between items-center mt-6">
+        <form method="dialog">
+          <button class="btn">Close</button>
+        </form>
+        <input type="submit" class="btn btn-primary" value="Save Changes" />
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- CONTACT DELETE DIALOGUE FOR CONFIRMATION -->
+<dialog id="delete_modal" class="modal">
+  <div class="modal-box">
+    <h3 class="font-bold text-lg">Delete Contact?</h3>
+    <p class="py-4">This action cannot be undone.</p>
+    <div class="modal-action">
+      <form method="dialog">
+        <button class="btn">Cancel</button>
+      </form>
+      <button class="btn bg-red-600 text-white" (click)="deleteContactModal()">Yes, Delete</button>
+    </div>
+  </div>
+</dialog>
+
+<router-outlet />
